@@ -33,24 +33,22 @@ num_epochs=1000
 lr=1e-1
 
 optimizer=optim.SGD([a,b], lr=lr)
+loss_fn = nn.MSELoss(reduction='mean')
 
 for epoch in range(num_epochs):
     y_hat= a + b*x_train_tensor
     error=y_train_tensor-y_hat
-    loss=(error**2).mean()
+
+    # no more manual loss
+    # loss=(error**2).mean()
+
+    loss = loss_fn(y_train_tensor, y_hat) # we use automatic loss
 
     loss.backward() # we've ditched the manual gradient computation, we just use one line!
 
-    # with torch.no_grad(): # manual update of parameters - not sustainable
-    #     a-=lr*a.grad
-    #     b-=lr*b.grad
-
-    optimizer.step() #this handles the manual update issue
+    optimizer.step() # this handles the manual update issue
 
     # For some reason pytorch accumulates gradients, but we don't want that.
-    # manually updating
-    # a.grad.zero_()
-    # b.grad.zero_()
     optimizer.zero_grad()
 
 print(a,b)
