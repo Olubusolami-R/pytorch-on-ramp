@@ -32,6 +32,8 @@ print(a,b)
 num_epochs=1000
 lr=1e-1
 
+torch.manual_seed(42)
+
 optimizer=optim.SGD([a,b], lr=lr)
 loss_fn = nn.MSELoss(reduction='mean')
 
