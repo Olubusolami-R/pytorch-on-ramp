@@ -4,7 +4,7 @@ import torch.nn as nn
 from torchviz import make_dot
 import numpy as np
 
-from model import ManualLinearRegression
+from model import ManualLinearRegression, LayerLinearRegression
 
 print(torch.backends.mps.is_available())
 device = 'cuda' if torch.cuda.is_available() else 'cpu'
@@ -32,7 +32,7 @@ lr=1e-1
 
 
 
-model = ManualLinearRegression().to(device) # import the newly created model # move it to the same device as data
+model = LayerLinearRegression().to(device) # import the newly created model # move it to the same device as data
 
 optimizer=optim.SGD(model.parameters(), lr=lr) # replace the hardcoded model parameters
 
