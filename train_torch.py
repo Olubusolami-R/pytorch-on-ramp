@@ -4,6 +4,8 @@ import torch.nn as nn
 from torchviz import make_dot
 import numpy as np
 
+from model import ManualLinearRegression
+
 print(torch.backends.mps.is_available())
 device = 'cuda' if torch.cuda.is_available() else 'cpu'
 
@@ -20,29 +22,28 @@ val_idx = idx[80:]
 x_train, y_train = x[train_idx], y[train_idx]
 x_val, y_val = x[val_idx], y[val_idx]
 
+torch.manual_seed(42)
 # converting the numpy ndarray to pytorch tensors
 x_train_tensor=torch.from_numpy(x_train).float().to(device)
 y_train_tensor=torch.from_numpy(y_train).float().to(device)
 
-a=torch.randn(1, requires_grad=True, device=device, dtype=torch.float)
-b=torch.randn(1, requires_grad=True, device=device, dtype=torch.float)
-
-print(a,b)
-
 num_epochs=1000
 lr=1e-1
 
-torch.manual_seed(42)
 
-optimizer=optim.SGD([a,b], lr=lr)
+
+model = ManualLinearRegression().to(device) # import the newly created model # move it to the same device as data
+
+optimizer=optim.SGD(model.parameters(), lr=lr) # replace the hardcoded model parameters
+
 loss_fn = nn.MSELoss(reduction='mean')
 
 for epoch in range(num_epochs):
-    y_hat= a + b*x_train_tensor
-    error=y_train_tensor-y_hat
+    # y_hat= a + b*x_train_tensor # old method of hardcoding the model: we've now put this under forward in model.py
 
-    # no more manual loss
-    # loss=(error**2).mean()
+    model.train() # Not the training, but sets the model in training mode
+
+    y_hat = model(x_train_tensor) # new method of training the model with our data
 
     loss = loss_fn(y_train_tensor, y_hat) # we use automatic loss
 
@@ -53,4 +54,4 @@ for epoch in range(num_epochs):
     # For some reason pytorch accumulates gradients, but we don't want that.
     optimizer.zero_grad()
 
-print(a,b)
+print(model.state_dict())

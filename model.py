@@ -8,5 +8,5 @@ class ManualLinearRegression(nn.Module):
         self.b=nn.Parameter(torch.randn(1, requires_grad=True, dtype=torch.float))
 
     def forward(self, x): # this is the real computation
-        return self.a * x + self.b
+        return self.a + self.b*x
 
