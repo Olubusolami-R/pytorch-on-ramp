@@ -32,6 +32,8 @@ print(a,b)
 num_epochs=1000
 lr=1e-1
 
+optimizer=optim.SGD([a,b], lr=lr)
+
 for epoch in range(num_epochs):
     y_hat= a + b*x_train_tensor
     error=y_train_tensor-y_hat
@@ -39,12 +41,16 @@ for epoch in range(num_epochs):
 
     loss.backward() # we've ditched the manual gradient computation, we just use one line!
 
-    with torch.no_grad(): #we're telling pytorch to not compute gradients at this step
-        a-=lr*a.grad
-        b-=lr*b.grad
+    # with torch.no_grad(): # manual update of parameters - not sustainable
+    #     a-=lr*a.grad
+    #     b-=lr*b.grad
+
+    optimizer.step() #this handles the manual update issue
 
     # For some reason pytorch accumulates gradients, but we don't want that.
-    a.grad.zero_()
-    b.grad.zero_()
+    # manually updating
+    # a.grad.zero_()
+    # b.grad.zero_()
+    optimizer.zero_grad()
 
 print(a,b)
