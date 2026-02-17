@@ -6,6 +6,7 @@ import numpy as np
 from dataset import MyDataset
 from model import LayerLinearRegression
 from torch.utils.data import DataLoader
+from torch.utils.data.dataset import random_split
 
 print(torch.backends.mps.is_available())
 device = 'cuda' if torch.cuda.is_available() else 'cpu'
@@ -36,8 +37,13 @@ optimizer=optim.SGD(model.parameters(), lr=lr) # replace the hardcoded model par
 loss_fn = nn.MSELoss(reduction='mean')
 
 # Now we're wrapping the tensors in a Dataset class, this is to enable the use of dataloader for batching and all
-train_data=MyDataset(x_train_tensor, y_train_tensor)
+data=MyDataset(x_train_tensor, y_train_tensor)
+
+# Do pytorch's version of train_test_split: random_split
+train_data,val_data=random_split(data,[80,20])
+
 train_loader=DataLoader(dataset=train_data, batch_size=16, shuffle=True)
+val_loader=DataLoader(dataset=val_data, batch_size=20, shuffle=True)
 
 def make_train_step(model, optimizer, loss_fn):
     def train_step(x,y):
