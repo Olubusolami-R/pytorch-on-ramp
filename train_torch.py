@@ -39,8 +39,10 @@ loss_fn = nn.MSELoss(reduction='mean')
 # Now we're wrapping the tensors in a Dataset class, this is to enable the use of dataloader for batching and all
 data=MyDataset(x_train_tensor, y_train_tensor)
 
+train_size = int(0.8 * len(data))
+val_size = len(data) - train_size
 # Do pytorch's version of train_test_split: random_split
-train_data,val_data=random_split(data,[80,20])
+train_data,val_data=random_split(data,[train_size,val_size])
 
 train_loader=DataLoader(dataset=train_data, batch_size=16, shuffle=True)
 val_loader=DataLoader(dataset=val_data, batch_size=20, shuffle=True)
@@ -65,6 +67,7 @@ def make_train_step(model, optimizer, loss_fn):
 
 train_step=make_train_step(model, optimizer, loss_fn)
 losses=[]
+val_losses=[]
 
 for epoch in range(num_epochs):
     for x_batch, y_batch in train_loader:
@@ -72,5 +75,17 @@ for epoch in range(num_epochs):
         y_batch=y_batch.to(device)
         loss=train_step(x_batch,y_batch)
         losses.append(loss)
+
+    # Now we implement validation after each training per epoch
+    with torch.no_grad():
+        for x_val, y_val in val_loader:
+            x_val=x_val.to(device)
+            y_val=y_val.to(device)
+
+            #no loss here cos it's validation
+            model.eval()
+            y_hat = model(x_val)
+            val_loss = loss_fn(y_val, y_hat)
+            val_losses.append(val_loss.item())
 
 print(model.state_dict())
