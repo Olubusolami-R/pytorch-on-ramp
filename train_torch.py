@@ -29,29 +29,34 @@ y_train_tensor=torch.from_numpy(y_train).float().to(device)
 
 num_epochs=1000
 lr=1e-1
-
-
-
 model = LayerLinearRegression().to(device) # import the newly created model # move it to the same device as data
-
 optimizer=optim.SGD(model.parameters(), lr=lr) # replace the hardcoded model parameters
-
 loss_fn = nn.MSELoss(reduction='mean')
+
+def make_train_step(model, optimizer, loss_fn):
+    def train_step(x,y):
+        model.train()  # Not the training, but sets the model in training mode
+
+        y_hat = model(x_train_tensor)  # new method of training the model with our data
+
+        loss = loss_fn(y_train_tensor, y_hat)  # we use automatic loss
+
+        loss.backward()  # we've ditched the manual gradient computation, we just use one line!
+
+        optimizer.step()  # this handles the manual update issue
+
+        # For some reason pytorch accumulates gradients, but we don't want that.
+        optimizer.zero_grad()
+
+        return loss.item()
+    return train_step
+
+train_step=make_train_step(model, optimizer, loss_fn)
+losses=[]
 
 for epoch in range(num_epochs):
     # y_hat= a + b*x_train_tensor # old method of hardcoding the model: we've now put this under forward in model.py
-
-    model.train() # Not the training, but sets the model in training mode
-
-    y_hat = model(x_train_tensor) # new method of training the model with our data
-
-    loss = loss_fn(y_train_tensor, y_hat) # we use automatic loss
-
-    loss.backward() # we've ditched the manual gradient computation, we just use one line!
-
-    optimizer.step() # this handles the manual update issue
-
-    # For some reason pytorch accumulates gradients, but we don't want that.
-    optimizer.zero_grad()
+    loss=train_step(x_train_tensor,y_train_tensor)
+    losses.append(loss)
 
 print(model.state_dict())
